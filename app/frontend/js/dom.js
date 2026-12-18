@@ -1,5 +1,7 @@
 // DOM helpers and the shared building blocks (DESIGN.md, section 5: shared classes, no per-page styles).
 // Text from the server always goes in through textContent; innerHTML is only used for the constant icons below.
+// UI texts are translated into the chosen language here (i18n.js); in English tr() returns them unchanged.
+import { tr } from "./i18n.js";
 
 export const $ = (id) => document.getElementById(id);
 export const go = (hash) => { location.hash = hash; };
@@ -10,6 +12,7 @@ export const ICONS = {
   logs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>',
   chip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
   theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
+  language: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
   sidebar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5v15l12-7.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
@@ -44,11 +47,12 @@ export function el(tag, attrs = {}, ...children) {
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") node.className = v;
     else if (k.startsWith("on")) setHandler(node, k.slice(2), v);
-    else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v === true ? "" : v);
+    else if (v !== undefined && v !== null && v !== false)
+      node.setAttribute(k, v === true ? "" : ["title", "placeholder", "aria-label"].includes(k) ? tr(String(v)) : v);
   }
   for (const child of children.flat()) {
     if (child === null || child === undefined || child === false) continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    node.append(child instanceof Node ? child : document.createTextNode(tr(String(child))));
   }
   return node;
 }
@@ -119,7 +123,7 @@ function patchList(parent, wanted) {
 /** Make `parent`'s children look like `children` (nodes, text, null left out), changing only what differs. */
 export function patch(parent, ...children) {
   const wanted = children.flat().filter((c) => c !== null && c !== undefined && c !== false)
-    .map((c) => (c instanceof Node ? c : document.createTextNode(String(c))));
+    .map((c) => (c instanceof Node ? c : document.createTextNode(tr(String(c)))));
   patchList(parent, wanted);
 }
 

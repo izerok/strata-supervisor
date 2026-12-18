@@ -3,6 +3,10 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 each release also names the Strata base image it was built on.
 
+## [Unreleased]
+
+- [NEW] The web UI can be switched between English and Simplified Chinese (中文) in the sidebar; the choice is kept in the browser and defaults to the browser language. Log output and model answers stay as they are.
+
 ## [v1.1.2] - 2026-12-16
 
 Built on Strata `0.2.33`.

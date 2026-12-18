@@ -1,5 +1,6 @@
 // The frame around every page: sidebar, top bar, banners, breadcrumb, and the offline mark of the tab.
 import { state } from "./state.js";
+import { tr } from "./i18n.js";
 import { api, refreshModels } from "./api.js";
 import { $, el, icon, go, banner, patch } from "./dom.js";
 import { modelState, stateText, unloadActive } from "./model-state.js";
@@ -17,13 +18,13 @@ export function navAction(name, title, action) {
 const onConfigPage = (name) => location.hash === `#/configs/${name}` || location.hash.startsWith(`#/configs/${name}/`);
 
 export async function deleteConfig(name) {
-  if (!confirm(`Delete the settings “${name}”? The model files in /data are not touched.`)) return;
+  if (!confirm(tr(`Delete the settings “${name}”? The model files in /data are not touched.`))) return;
   try {
     await api(`/api/models/${name}/delete`, {});
     await refreshModels();
     if (onConfigPage(name)) go("#/configs");
     else { renderShell(); if (state.view && state.view.update) state.view.update(); }
-  } catch (e) { alert(e.message); }
+  } catch (e) { alert(tr(e.message)); }
 }
 
 export function renderShell() {

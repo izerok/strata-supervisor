@@ -3,6 +3,7 @@
 import { state, onRefresh, onRedraw } from "./state.js";
 import { api, refreshModels } from "./api.js";
 import { $, ICONS, go } from "./dom.js";
+import { setupLanguage, tr } from "./i18n.js";
 import { trackDownload } from "./model-state.js";
 import { navAction, renderShell, prepareOfflineIcon, isTabOffline, setTabOffline, showUnreachable } from "./shell.js";
 import { renderVersions } from "./changelog.js";
@@ -156,10 +157,11 @@ function setupKeyButton() {
     const key = $("key");
     if (!key.classList.contains("hidden")) { key.classList.add("hidden"); $("show-key").textContent = "API key"; return; }
     try { key.textContent = (await api("/api/key", {})).api_key || "none"; key.classList.remove("hidden"); $("show-key").textContent = "Hide key"; }
-    catch (e) { alert(e.message); }
+    catch (e) { alert(tr(e.message)); }
   });
 }
 
+setupLanguage();
 prepareOfflineIcon();
 setupTheme();
 document.querySelectorAll("[data-icon]").forEach((n) => { n.innerHTML = ICONS[n.dataset.icon]; });  // constant markup

@@ -1,5 +1,6 @@
 // The versions at the bottom of the sidebar and the changelog dialog.
 import { api } from "./api.js";
+import { tr } from "./i18n.js";
 import { $, el, badge, external } from "./dom.js";
 
 const STRATA_REPO = "https://github.com/Niko1221/Strata";
@@ -68,7 +69,7 @@ async function showChangelog(popup) {
   if (changelogOpen || (popup && popupChecked)) return;
   if (popup) popupChecked = true;
   let data;
-  try { data = await api("/api/changelog"); } catch (e) { if (!popup) alert(e.message); return; }
+  try { data = await api("/api/changelog"); } catch (e) { if (!popup) alert(tr(e.message)); return; }
   const fresh = new Set(data.unseen);
   const entries = popup ? data.entries.filter((x) => fresh.has(x.version)) : data.entries;
   if (popup && !entries.length) return;
