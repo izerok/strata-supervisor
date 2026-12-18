@@ -1,5 +1,6 @@
 // The state of the loaded model, its progress line, and load and unload from every page.
 import { state, refresh, redraw } from "./state.js";
+import { tr } from "./i18n.js";
 import { api } from "./api.js";
 import { el, icon, badge, meter } from "./dom.js";
 import { seesPictures, configEntry } from "./catalog.js";
@@ -97,17 +98,17 @@ async function load(name) {
   state.pendingLoad = name;
   redraw();
   try { await api(`/api/models/${name}/load`, {}); await refresh(); }
-  catch (e) { alert(e.message); }
+  catch (e) { alert(tr(e.message)); }
   finally { state.pendingLoad = null; redraw(); }
 }
 
 export async function unloadActive() {
   const m = state.status.model;
   if (!m.active) return;
-  if (!confirm(m.launch_running ? `Cancel loading ${m.active}?` : `Unload ${m.active}?`)) return;
+  if (!confirm(tr(m.launch_running ? `Cancel loading ${m.active}?` : `Unload ${m.active}?`))) return;
   state.pendingUnload = true;
   redraw();
-  try { await api("/api/unload", {}); await refresh(); } catch (e) { alert(e.message); }
+  try { await api("/api/unload", {}); await refresh(); } catch (e) { alert(tr(e.message)); }
   finally { state.pendingUnload = false; redraw(); }
 }
 

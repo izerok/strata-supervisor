@@ -1,5 +1,6 @@
 // The start page: the loaded model's live figures, memory in one line, and every config with its model.
 import { state } from "../state.js";
+import { tr } from "../i18n.js";
 import { api, refreshModels } from "../api.js";
 import { el, icon, go, badge, banner, card, cardHead, meter, forgetMeter, tile, patch } from "../dom.js";
 import { GIB } from "../units.js";
@@ -202,7 +203,7 @@ export function dashboardPage() {
   }
 
   async function saveGroups(next) {
-    try { groups = (await api("/api/dashboard-groups", { groups: next })).groups; groupsError = null; } catch (e) { alert(e.message); }
+    try { groups = (await api("/api/dashboard-groups", { groups: next })).groups; groupsError = null; } catch (e) { alert(tr(e.message)); }
     renderConfigs();
   }
 
@@ -218,17 +219,17 @@ export function dashboardPage() {
   }
 
   function newGroup() {
-    const name = (prompt("Name of the new group:") || "").trim();
+    const name = (prompt(tr("Name of the new group:")) || "").trim();
     if (!name) return;
-    if (groups && groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) { alert(`There is already a group called "${name}".`); return; }
+    if (groups && groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) { alert(tr(`There is already a group called "${name}".`)); return; }
     try { localStorage.setItem(VIEW_KEY, "groups"); } catch (e) { /* private mode */ }
     saveGroups([...(groups || []), { name, configs: [] }]);
   }
 
   function renameGroup(old) {
-    const name = (prompt(`New name for the group "${old}":`, old) || "").trim();
+    const name = (prompt(tr(`New name for the group "${old}":`), old) || "").trim();
     if (!name || name === old) return;
-    if (groups.some((g) => g.name !== old && g.name.toLowerCase() === name.toLowerCase())) { alert(`There is already a group called "${name}".`); return; }
+    if (groups.some((g) => g.name !== old && g.name.toLowerCase() === name.toLowerCase())) { alert(tr(`There is already a group called "${name}".`)); return; }
     const folded = foldedGroups();
     if (folded.delete(`group:${old}`)) { folded.add(`group:${name}`); storeFolded(folded); }
     saveGroups(groups.map((g) => (g.name === old ? { ...g, name } : g)));
@@ -237,7 +238,7 @@ export function dashboardPage() {
   function deleteGroup(name) {
     const g = groups.find((x) => x.name === name);
     const n = g ? g.configs.length : 0;
-    if (!confirm(`Delete the group "${name}"?` + (n ? `\n\nIts ${n} config${n === 1 ? "" : "s"} move${n === 1 ? "s" : ""} to "Ungrouped"; no config is deleted.` : ""))) return;
+    if (!confirm(tr(`Delete the group "${name}"?` + (n ? `\n\nIts ${n} config${n === 1 ? "" : "s"} move${n === 1 ? "s" : ""} to "Ungrouped"; no config is deleted.` : "")))) return;
     saveGroups(groups.filter((x) => x.name !== name));
   }
 

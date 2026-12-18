@@ -1,5 +1,6 @@
 // The Models page: the files on disk, Strata's downloads and the own GGUF folders, with update and delete.
 import { state } from "../state.js";
+import { tr } from "../i18n.js";
 import { api, refreshModels } from "../api.js";
 import { el, icon, badge, cardHead, meter, patch } from "../dom.js";
 import { GIB, gib } from "../units.js";
@@ -84,8 +85,8 @@ export function modelFilesPage(focus = null) {
         + `when needed, downloads v3 next to ${entry.name}, checks it and puts it in place; the v2 file is deleted last.`
       : `${u.strata}\n\n${u.supervisor}\n\nRun Strata's setup for ${u.family} ${u.model} now? It downloads the newer `
         + `file; ${entry.name} stays until you delete it.`;
-    if (!confirm(text)) return;
-    try { await api("/api/model-files/update", { path: entry.path }); await load(); } catch (e) { alert(e.message); }
+    if (!confirm(tr(text))) return;
+    try { await api("/api/model-files/update", { path: entry.path }); await load(); } catch (e) { alert(tr(e.message)); }
   }
 
   async function remove(entry, list) {
@@ -94,23 +95,23 @@ export function modelFilesPage(focus = null) {
     const users = configs().filter((c) => c.config && usesEntry(c.config, entry, list)).map((c) => c.name);
     const note = users.length ? `\n\nUsed by: ${users.join(", ")}. `
       + (list === "strata" ? "Strata downloads it again at their next load." : "Their next load fails until the folder is back.") : "";
-    if (!confirm(`Delete ${what}?\n\nThis cannot be undone.${note}`)) return;
+    if (!confirm(tr(`Delete ${what}?\n\nThis cannot be undone.${note}`))) return;
     try {
       const r = await api("/api/model-files/delete", { path: entry.path });
       await refreshModels();
       await load();
       if (r.freed_bytes) addNote(`Deleted ${r.deleted}, ${gib(r.freed_bytes / GIB)} freed.`);
-    } catch (e) { alert(e.message); }
+    } catch (e) { alert(tr(e.message)); }
   }
 
   async function removeBuild(row, own, used) {
     const list = own.map((e) => `${e.path} (${gib(e.size_bytes / GIB)})`).join("\n");
     const note = used.length ? `\n\nUsed by: ${used.join(", ")}. Strata downloads it again at their next load.` : "";
-    if (!confirm(`Delete ${rowTitle(row)}?\n\n${list}\n\nThe files the builds share stay. This cannot be undone.${note}`)) return;
+    if (!confirm(tr(`Delete ${rowTitle(row)}?\n\n${list}\n\nThe files the builds share stay. This cannot be undone.${note}`))) return;
     let freed = 0;
     try {
       for (const e of own) freed += (await api("/api/model-files/delete", { path: e.path })).freed_bytes || 0;
-    } catch (e) { alert(e.message); }
+    } catch (e) { alert(tr(e.message)); }
     await refreshModels();
     await load();
     if (freed) addNote(`Deleted ${rowTitle(row)}, ${gib(freed / GIB)} freed.`);
